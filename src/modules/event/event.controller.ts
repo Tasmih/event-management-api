@@ -1,6 +1,9 @@
 import { Request, Response } from "express";
 import { createEvent } from "./event.service.js";
 import { AppError } from "../../utils/app-error.js";
+import { getAllEvents } from "./event.service.js";
+
+//create event controller
 
 export const createEventController = async (req: Request, res: Response) => {
   const {
@@ -64,5 +67,17 @@ export const createEventController = async (req: Request, res: Response) => {
     success: true,
     message: "Event created successfully",
     data: event
+  });
+};
+
+
+//get all events controller
+export const getAllEventsController = async (req: Request, res: Response) => {
+  const events = await getAllEvents();
+
+  res.status(200).json({
+    success: true,
+    message: "Events retrieved successfully",
+    data: events
   });
 };

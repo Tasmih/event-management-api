@@ -9,7 +9,7 @@ type EventData = {
   total_seats: number;
   price: number;
 };
-
+//create event function
 export const createEvent = async (data: EventData, organizerId: number) => {
   const result = await pool.query(
     `INSERT INTO events (
@@ -31,4 +31,14 @@ export const createEvent = async (data: EventData, organizerId: number) => {
   );
 
   return result.rows[0];
+};
+
+//get all events func:
+
+export const getAllEvents = async () => {
+  const result = await pool.query(
+    "SELECT * FROM events ORDER BY date ASC"
+  );
+
+  return result.rows;
 };

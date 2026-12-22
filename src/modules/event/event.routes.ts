@@ -1,8 +1,10 @@
 import { Router } from "express";
-import { createEventController } from "./event.controller.js";
+import { getAllEventsController, createEventController } from "./event.controller.js";
 import { authenticate, authorizeRole } from "../../middleware/auth.middleware.js";
 
 const router = Router();
+
+router.get("/", getAllEventsController);
 
 router.post(
   "/",
@@ -12,3 +14,4 @@ router.post(
 );
 
 export default router;
+
