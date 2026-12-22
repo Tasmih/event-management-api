@@ -1,7 +1,8 @@
 import "dotenv/config";
 import { Pool } from "pg";
 
-const connectionString = process.env.DATABASE_URL_POOLED;
+const connectionString =
+  process.env.DATABASE_URL || process.env.DATABASE_URL_POOLED;
 
 if (!connectionString) {
   throw new Error("Database URL is missing");
