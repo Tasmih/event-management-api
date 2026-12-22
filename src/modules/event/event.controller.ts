@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
-import { createEvent } from "./event.service.js";
+import { createEvent,getAllEvents,getEventById } from "./event.service.js";
 import { AppError } from "../../utils/app-error.js";
-import { getAllEvents } from "./event.service.js";
+
 
 //create event controller
 
@@ -79,5 +79,28 @@ export const getAllEventsController = async (req: Request, res: Response) => {
     success: true,
     message: "Events retrieved successfully",
     data: events
+  });
+};
+
+
+// get event by id controller
+
+export const getEventByIdController = async (req: Request, res: Response) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new AppError("Invalid event ID", 400);
+  }
+
+  const event = await getEventById(id);
+
+  if (!event) {
+    throw new AppError("Event not found", 404);
+  }
+
+  res.status(200).json({
+    success: true,
+    message: "Event retrieved successfully",
+    data: event
   });
 };

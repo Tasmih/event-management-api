@@ -42,3 +42,14 @@ export const getAllEvents = async () => {
 
   return result.rows;
 };
+
+//get event by id 
+
+export const getEventById = async (id: number) => {
+  const result = await pool.query(
+    "SELECT * FROM events WHERE id = $1",
+    [id]
+  );
+
+  return result.rows[0];
+};
