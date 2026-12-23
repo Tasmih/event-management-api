@@ -99,3 +99,71 @@ export const getUserBookings = async (userId: number) => {
 
   return result.rows;
 };
+
+
+//cancel booking function
+export const cancelBooking = async (
+  bookingId: number,
+  userId: number
+) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const booking = await client.query(
+      `SELECT b.*, e.date
+       FROM bookings b
+       JOIN events e ON b.event_id = e.id
+       WHERE b.id = $1
+       FOR UPDATE OF b, e`,
+      [bookingId]
+    );
+
+    if (booking.rows.length === 0) {
+      throw new AppError("Booking not found", 404);
+    }
+
+    const bookingData = booking.rows[0];
+
+    if (Number(bookingData.attendee_id) !== userId) {
+      throw new AppError("You cannot cancel this booking", 403);
+    }
+
+    if (bookingData.status === "cancelled") {
+      throw new AppError("Booking is already cancelled", 409);
+    }
+
+    if (new Date(bookingData.date) <= new Date()) {
+      throw new AppError("Event has already started", 400);
+    }
+
+    const result = await client.query(
+      `UPDATE bookings
+       SET status = 'cancelled',
+           updated_at = NOW()
+       WHERE id = $1
+       RETURNING *`,
+      [bookingId]
+    );
+
+    await client.query(
+      `UPDATE events
+       SET available_seats = available_seats + $1,
+           updated_at = NOW()
+       WHERE id = $2`,
+      [bookingData.tickets_booked, bookingData.event_id]
+    );
+
+    await client.query("COMMIT");
+
+    return result.rows[0];
+
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+
+  } finally {
+    client.release();
+  }
+};
