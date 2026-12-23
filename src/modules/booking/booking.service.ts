@@ -1,0 +1,74 @@
+import { pool } from "../../config/db.js";
+import { AppError } from "../../utils/app-error.js";
+
+export const createBooking = async (
+  eventId: number,
+  attendeeId: number,
+  ticketsBooked: number
+) => {
+  const client = await pool.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const event = await client.query(
+      "SELECT * FROM events WHERE id = $1 FOR UPDATE",
+      [eventId]
+    );
+
+    if (event.rows.length === 0) {
+      throw new AppError("Event not found", 404);
+    }
+
+    const eventData = event.rows[0];
+
+    if (Number(eventData.organizer_id) === attendeeId) {
+      throw new AppError("You cannot book your own event", 403);
+    }
+
+    if (new Date(eventData.date) <= new Date()) {
+      throw new AppError("Event has already passed", 400);
+    }
+
+    if (Number(eventData.available_seats) < ticketsBooked) {
+      throw new AppError(
+        "Insufficient available seats for this event",
+        400
+      );
+    }
+
+    const totalPrice = Number(eventData.price) * ticketsBooked;
+
+    await client.query(
+      `UPDATE events
+       SET available_seats = available_seats - $1,
+           updated_at = NOW()
+       WHERE id = $2`,
+      [ticketsBooked, eventId]
+    );
+
+    const booking = await client.query(
+      `INSERT INTO bookings (
+        event_id,
+        attendee_id,
+        tickets_booked,
+        total_price,
+        status
+      )
+      VALUES ($1, $2, $3, $4, 'confirmed')
+      RETURNING *`,
+      [eventId, attendeeId, ticketsBooked, totalPrice]
+    );
+
+    await client.query("COMMIT");
+
+    return booking.rows[0];
+
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+
+  } finally {
+    client.release();
+  }
+};
