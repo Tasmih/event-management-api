@@ -1,8 +1,8 @@
-# EventHive – Event Management API
+# Event Management API
 
 ## Project Description
 
-EventHive is an Event Management API built using Node.js, Express.js, TypeScript and PostgreSQL.
+This is  an Event Management API built using Node.js, Express.js, TypeScript and PostgreSQL.
 
 This project allows users to register and log in as organizers or attendees. Organizers can create, update and delete events. Attendees can view events, book tickets and cancel their bookings.
 
