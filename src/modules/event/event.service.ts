@@ -1,4 +1,5 @@
 import { pool } from "../../config/db.js";
+import { AppError } from "../../utils/app-error.js";
 
 type EventData = {
   title: string;
@@ -49,6 +50,53 @@ export const getEventById = async (id: number) => {
   const result = await pool.query(
     "SELECT * FROM events WHERE id = $1",
     [id]
+  );
+
+  return result.rows[0];
+};
+
+//update event function
+export const updateEvent = async (
+  id: number,
+  organizerId: number,
+  data: Partial<EventData>
+) => {
+  const event = await pool.query(
+    "SELECT organizer_id FROM events WHERE id = $1",
+    [id]
+  );
+
+  if (event.rows.length === 0) {
+    throw new AppError("Event not found", 404);
+  }
+
+  if (event.rows[0].organizer_id !== organizerId) {
+    throw new AppError("You cannot update this event", 403);
+  }
+
+  const result = await pool.query(
+    `UPDATE events
+     SET title = COALESCE($1, title),
+         description = COALESCE($2, description),
+         category = COALESCE($3, category),
+         date = COALESCE($4, date),
+         location = COALESCE($5, location),
+         total_seats = COALESCE($6, total_seats),
+         available_seats = available_seats + COALESCE($6, total_seats) - total_seats,
+         price = COALESCE($7, price),
+         updated_at = NOW()
+     WHERE id = $8
+     RETURNING *`,
+    [
+      data.title ?? null,
+      data.description ?? null,
+      data.category ?? null,
+      data.date ?? null,
+      data.location ?? null,
+      data.total_seats ?? null,
+      data.price ?? null,
+      id
+    ]
   );
 
   return result.rows[0];

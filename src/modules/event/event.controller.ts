@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { createEvent,getAllEvents,getEventById } from "./event.service.js";
+import { createEvent,getAllEvents,getEventById, updateEvent } from "./event.service.js";
 import { AppError } from "../../utils/app-error.js";
 
 
@@ -104,3 +104,61 @@ export const getEventByIdController = async (req: Request, res: Response) => {
     data: event
   });
 };
+
+
+//update event controller
+export const updateEventController = async (
+  req: Request,
+  res: Response
+) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new AppError("Invalid event ID", 400);
+  }
+
+const userId = req.user!.id;
+  const body = req.body;
+
+if (!body || typeof body !== "object" || Array.isArray(body)) {
+  throw new AppError("Invalid request body", 400);
+}
+
+const allowedFields = [
+  "title",
+  "description",
+  "category",
+  "date",
+  "location",
+  "total_seats",
+  "price"
+];
+
+const fields = Object.keys(body);
+
+if (fields.length === 0 || fields.some(field => !allowedFields.includes(field))) {
+  throw new AppError("Invalid update data", 400);
+}
+
+if (
+  ("title" in body && (typeof body.title !== "string" || !body.title.trim())) ||
+  ("description" in body && (typeof body.description !== "string" || !body.description.trim())) ||
+  ("category" in body && (typeof body.category !== "string" || !body.category.trim())) ||
+  ("location" in body && (typeof body.location !== "string" || !body.location.trim())) ||
+  ("total_seats" in body && (!Number.isInteger(body.total_seats) || body.total_seats <= 0)) ||
+  ("price" in body && (typeof body.price !== "number" || body.price < 0)) ||
+ ("date" in body && (typeof body.date !== "string" ||isNaN(Date.parse(body.date)) ||
+   new Date(body.date) <= new Date()))
+) {
+  throw new AppError("Invalid update data", 400);
+}
+
+  const updatedEvent = await updateEvent(id, userId, req.body);
+
+  res.status(200).json({
+    success: true,
+    message: "Event updated successfully",
+    data: updatedEvent
+  });
+};
+
