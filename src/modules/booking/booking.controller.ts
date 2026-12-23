@@ -1,7 +1,9 @@
 import { Request, Response } from "express";
-import { createBooking } from "./booking.service.js";
+import { createBooking, getUserBookings } from "./booking.service.js";
 import { AppError } from "../../utils/app-error.js";
 
+
+//create booking controller
 export const createBookingController = async (
   req: Request,
   res: Response
@@ -38,5 +40,19 @@ export const createBookingController = async (
     success: true,
     message: "Tickets booked successfully",
     data: booking
+  });
+};
+
+//get user bookings controller
+export const getUserBookingsController = async (
+  req: Request,
+  res: Response
+) => {
+  const bookings = await getUserBookings(req.user!.id);
+
+  res.status(200).json({
+    success: true,
+    message: "Bookings retrieved successfully",
+    data: bookings
   });
 };
