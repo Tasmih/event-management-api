@@ -1,45 +1,48 @@
 # Event Management API
 
-## Project Description
+## About the Project
 
-This is  an Event Management API built using Node.js, Express.js, TypeScript and PostgreSQL.
+This project is an Event Management API developed using Node.js, Express.js, TypeScript and PostgreSQL.
 
-This project allows users to register and log in as organizers or attendees. Organizers can create, update and delete events. Attendees can view events, book tickets and cancel their bookings.
+Users can register as organizers or attendees and log in to their accounts. Organizers can create and manage events, while attendees can browse events, book tickets and cancel their bookings.
 
-The API also manages available seats and booking information.
+The system also keeps track of available seats and booking details.
 
 ## Technologies Used
 
 - Node.js
 - Express.js
 - TypeScript
+- Express.js
 - PostgreSQL
-- JWT Authentication
-- Git and GitHub
+- JWT
+- Bcrypt
 - Postman
+- Git and GitHub
 
-## Main Features
+## Features
 
-### Authentication
-- User registration
-- User login
-- JWT-based authentication
-- Role-based authorization
+### User Authentication
+- Register a new account
+- Log in with email and password
+- Password hashing using bcrypt
+- JWT authentication
+- Role-based access control
 
 ### Event Management
-- Create a new event
-- Get all events
-- Get event details by ID
-- Update an event
-- Delete an event
+- Create events as an organizer
+- View all available events
+- View details of a specific event
+- Update event information
+- Delete events
 
 ### Booking Management
 - Book tickets for an event
-- View personal bookings
+- View personal booking history
 - Cancel a booking
-- Automatically update available seats
-- Calculate the total booking price
-- Prevent users from booking their own events
+- Update available seats after booking or cancellation
+- Calculate the total ticket price
+- Prevent organizers from booking their own events
 
 ## Project Structure
 
@@ -66,15 +69,15 @@ event-management-api/
 │   ├── app.ts
 │   └── server.ts
 │
+├── .env.example
 ├── .gitignore
 ├── package.json
 ├── package-lock.json
 ├── tsconfig.json
 └── README.md
 ```
-```
 
-## Installation and Setup
+## Getting Started
 
 ### 1. Clone the Repository
 
@@ -82,7 +85,7 @@ event-management-api/
 git clone https://github.com/Tasmih/event-management-api.git
 ```
 
-### 2. Go to the Project Folder
+### 2. Open the Project Folder
 
 ```bash
 cd event-management-api
@@ -94,15 +97,15 @@ cd event-management-api
 npm install
 ```
 
-### 4. Configure Environment Variables
+### 4. Set Up Environment Variables
 
 Create a `.env` file in the root directory.
 
-Add the database connection string, JWT secret and other required environment variables according to the project configuration.
+You can use `.env.example` as a reference and add your own database connection URL and JWT secret.
 
-### 5. Run the Project
+Make sure to use your actual database credentials.
 
-Start the development server:
+### 5. Run the Development Server
 
 ```bash
 npm run dev
@@ -114,69 +117,75 @@ npm run dev
 npm run build
 ```
 
-### 7. Start the Project
+### 7. Start the Server
+
+After building the project, run:
 
 ```bash
 npm start
 ```
 
-## API Base URL
+## API Endpoints
+
+Base URL:
 
 ```text
 http://localhost:5000/api/v1
 ```
 
-## API Endpoints
-
-### Authentication
+### Authentication Routes
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | /auth/signup | Register a user |
-| POST | /auth/login | Log in a user |
+| POST | /auth/signup | Register a new user |
+| POST | /auth/login | Log in to an account |
 
-### Events
+### Event Routes
 
 | Method | Endpoint | Description |
 |---|---|---|
 | POST | /events | Create an event |
 | GET | /events | Get all events |
-| GET | /events/:id | Get event by ID |
+| GET | /events/:id | Get event details |
 | PATCH | /events/:id | Update an event |
 | DELETE | /events/:id | Delete an event |
 
-### Bookings
+### Booking Routes
 
 | Method | Endpoint | Description |
 |---|---|---|
-| POST | /bookings | Create a booking |
-| GET | /bookings | Get user bookings |
+| POST | /bookings | Book tickets |
+| GET | /bookings | View personal bookings |
 | PATCH | /bookings/:id/cancel | Cancel a booking |
 
 ## Authentication
 
-Protected routes require a valid JWT access token.
+Some API routes require authentication.
 
-Add the token in the Authorization header:
+After logging in, copy the JWT token and add it to the Authorization header in Postman.
+
+Use the following format:
 
 ```text
 Authorization: Bearer YOUR_TOKEN
 ```
 
-Organizers can manage their own events, while attendees can book and manage their bookings.
+Different user roles have different permissions. Organizers can manage their events, while attendees can book and manage their bookings.
 
 ## Testing
 
-The API endpoints were tested using Postman.
+I used Postman to test the API endpoints.
 
-Testing includes:
-- Successful requests
-- Invalid input validation
-- Authentication errors
-- Authorization errors
-- Event and booking operations
-- Booking cancellation
-- Available seat updates
+The tests include:
+
+- User registration and login
+- Creating and retrieving events
+- Updating and deleting events
+- Booking tickets
+- Viewing personal bookings
+- Cancelling bookings
+- Checking available seats
+- Testing invalid requests and authentication errors
 
 ## Author
 
