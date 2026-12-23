@@ -34,8 +34,7 @@ export const createEvent = async (data: EventData, organizerId: number) => {
   return result.rows[0];
 };
 
-//get all events func:
-
+//get all events function
 export const getAllEvents = async () => {
   const result = await pool.query(
     "SELECT * FROM events ORDER BY date ASC"
@@ -45,7 +44,6 @@ export const getAllEvents = async () => {
 };
 
 //get event by id 
-
 export const getEventById = async (id: number) => {
   const result = await pool.query(
     "SELECT * FROM events WHERE id = $1",
@@ -54,6 +52,7 @@ export const getEventById = async (id: number) => {
 
   return result.rows[0];
 };
+
 
 //update event function
 export const updateEvent = async (
@@ -100,4 +99,47 @@ export const updateEvent = async (
   );
 
   return result.rows[0];
+};
+
+//delete event function
+export const deleteEvent = async (
+  id: number,
+  userId: number,
+  role: string
+) => {
+  const event = await pool.query(
+    "SELECT * FROM events WHERE id = $1",
+    [id]
+  );
+
+  if (event.rows.length === 0) {
+    throw new AppError("Event not found", 404);
+  }
+
+  if (role !== "organizer") {
+    throw new AppError("Only organizers can delete events", 403);
+  }
+
+  if (event.rows[0].organizer_id !== userId) {
+    throw new AppError("You cannot delete this event", 403);
+  }
+
+  const booking = await pool.query(
+    `SELECT id FROM bookings
+     WHERE event_id = $1 AND status = 'confirmed'
+     LIMIT 1`,
+    [id]
+  );
+
+  if (booking.rows.length > 0) {
+    throw new AppError(
+      "Cannot delete event with confirmed bookings",
+      400
+    );
+  }
+
+  await pool.query(
+    "DELETE FROM events WHERE id = $1",
+    [id]
+  );
 };

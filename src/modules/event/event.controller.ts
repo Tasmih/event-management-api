@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { createEvent,getAllEvents,getEventById, updateEvent } from "./event.service.js";
+import { createEvent,getAllEvents,getEventById, updateEvent ,deleteEvent} from "./event.service.js";
 import { AppError } from "../../utils/app-error.js";
 
 
@@ -162,3 +162,23 @@ if (
   });
 };
 
+
+//delete event controller
+export const deleteEventController = async (
+  req: Request,
+  res: Response
+) => {
+  const id = Number(req.params.id);
+
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new AppError("Invalid event ID", 400);
+  }
+
+  await deleteEvent(id, req.user!.id, req.user!.role);
+
+  res.status(200).json({
+    success: true,
+    message: "Event deleted successfully",
+    data: null
+  });
+};
